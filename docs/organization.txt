@@ -1,0 +1,136 @@
+Actúa como un desarrollador senior especializado en React + TypeScript y construye un proyecto completo siguiendo buenas prácticas modernas. La arquitectura debe organizarse bajo la metodología UI / Components / View, priorizando separación de responsabilidades, escalabilidad, legibilidad y mantenibilidad del código.
+
+Tu objetivo es generar todo lo necesario para levantar un proyecto base ordenado, listo para crecer, con tipado fuerte en TypeScript y estilos globales inteligentes mediante variables CSS.
+
+REQUERIMIENTOS GENERALES DEL PROYECTO
+- Proyecto en React + TypeScript
+- Estructura clara basada en:
+  /ui
+  /components
+  /views
+  /hooks
+  /routes
+  /services
+  /types
+  /styles
+  /utils
+- Uso de functional components y React Hooks
+- Código altamente tipado
+- Uso de buenas prácticas SOLID
+- Clean Code y Clean Architecture a nivel frontend
+- Enfoque Atomic (UI → Components → View)
+
+ARQUITECTURA QUE SE DEBE GENERAR
+
+1) Carpeta /ui
+Contendrá componentes atómicos reutilizables:
+- Button
+- Input
+- Card
+- Modal
+- Typography system
+
+Cada componente debe incluir:
+- archivo .tsx
+- archivo .types.ts para props
+- archivo .styles.ts o CSS module
+
+2) Carpeta /components
+Contiene componentes compuestos:
+- headers
+- sidebars
+- navbars
+- layout principal
+- form containers
+
+3) Carpeta /views
+Representa pantallas completas:
+- LoginView
+- DashboardView
+- ProfileView (ejemplo)
+
+Cada view debe:
+- consumir components
+- nunca contener UI atómica
+- manejar estado local/controladores
+
+4) Carpeta /styles
+Debe incluir:
+- global.css
+- variables.css o theme.css
+- reset o normalize
+- sistema de espaciado y tipografías
+
+Debes generar un archivo global donde se definan variables CSS y estilos globales inteligentes.
+
+PALETA A IMPLEMENTAR (obligatorio incluir en variables globales)
+
+Colores primarios:
+  --color-primary: #EA592D;
+  --color-primary-hover: #d14a22;
+  --color-primary-light: rgba(234, 89, 45, 0.1);
+  --color-on-primary: #FFFFFF;
+
+Colores secundarios:
+  --color-secondary: #334295;
+  --color-secondary-hover: #2a3578;
+  --color-secondary-light: rgba(51, 66, 149, 0.1);
+  --color-on-secondary: #FFFFFF;
+
+Además debes crear:
+- variables de espaciado
+- variables tipográficas
+- variables de border-radius
+- variables de sombras
+- modo light/dark preparado aunque no implementado
+
+EJEMPLOS DE VARIABLES A INCLUIR
+--font-size-sm
+--font-size-base
+--font-size-lg
+--radius-sm
+--radius-md
+--radius-lg
+--shadow-sm
+--shadow-md
+--shadow-lg
+--spacing-1 … spacing-8
+
+HOJA DE ESTILOS GLOBAL INTELIGENTE
+Debe incluir:
+- reset CSS básico
+- box-sizing: border-box
+- tipografía default
+- normalización de botones e inputs
+- sistema de contenedor responsive
+- helpers como:
+  .flex-center
+  .grid-center
+  .hidden
+  .sr-only
+
+BUENAS PRÁCTICAS A APLICAR
+- evitar CSS inline
+- evitar estilos rígidos
+- usar variables en lugar de valores fijos
+- componentes presentacionales vs contenedores
+- separación UI vs lógica
+- hooks solo en /hooks
+- ningún view debe conocer detalles del UI base
+- components nunca llaman servicios directamente
+
+DEBES ENTREGAR
+- estructura completa de carpetas
+- descripción del propósito de cada capa
+- archivo global de estilos COMPLETO
+- archivo de variables CSS COMPLETO
+- recomendaciones de escalabilidad
+
+OBJETIVO FINAL
+Tras aplicar el prompt se debe obtener:
+
+✔ proyecto limpio y modular  
+✔ arquitectura clara ui/components/view  
+✔ estilos globales consistentes  
+✔ sistema de diseño basado en variables  
+✔ base escalable para cualquier aplicación React TS  
