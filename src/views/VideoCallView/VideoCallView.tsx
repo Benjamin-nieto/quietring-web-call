@@ -1,107 +1,77 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  StreamVideo,
-  StreamCall,
   StreamTheme,
-  useCallStateHooks,
   SpeakerLayout,
   CallControls
 } from '@stream-io/video-react-sdk'
-import type { StreamVideoClient, Call } from '@stream-io/video-react-sdk'
-import { createVideoClient } from '../../services/videoClient'
+import { type Call } from '@stream-io/video-react-sdk'
 import './VideoCallView.css'
+import { StreamCall, StreamVideo, StreamVideoClient, useCallStateHooks, type User } from '@stream-io/video-react-sdk';
+import { getMember } from '../../services/member'
+import uuid from 'react-native-uuid';
+
+const apiKey = 'h9z9b67fymu4';
+const userId = uuid.v4();
 
 export function VideoCallView() {
   const navigate = useNavigate()
-  const [client, setClient] = useState<StreamVideoClient | null>(null)
   const [call, setCall] = useState<Call | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
+  const [error] = useState<string | null>(null)
+  const [token, setToken] = useState<string>('');
+  const [members, setMembers] = useState<[]>();
+  const [client, setClient] = useState<StreamVideoClient | null>(null);
   // Inicializar cliente de Stream
   useEffect(() => {
-    try {
-      setIsLoading(true)
-      setError(null)
+    getMemberById();
+  }, []);
 
-      // Obtener datos del usuario desde localStorage
-      const userData = localStorage.getItem('userData')
-      let userId: string
-      let userName: string
-
-      if (userData) {
-        const parsed = JSON.parse(userData)
-        userId = parsed.sessionId || `user-${Date.now()}`
-        userName = `${parsed.nombre} ${parsed.apellido}`.trim() || 'Usuario'
-      } else {
-        userId = `user-${Date.now()}`
-        userName = 'Usuario'
+  const getMemberById = async () => {
+    let id = localStorage.getItem('sessionId');
+    const response = await getMember({
+      uuid: userId,
+      idBell: id,
+      deviceInfo: {
+        ip: "10.10.10.1",
+        device: "Nokia-110",
+        mac: "a2s5da212sd2as54da5"
       }
+    })
+    setMembers(response.members);
+    setToken(response.token);
+  }
 
-      // Crear cliente de Stream con tokenProvider
-      const myClient = createVideoClient({
-        userId,
-        userName
-      })
+const onRing = async () => {
+  const user: User = {
+    id: userId,
+    name: localStorage.getItem('nombre') || '',
+    image: 'https://robohash.org/edward.galofre',
+  };
 
-      setClient(myClient)
+  const callId = "tutorial-" + Math.random().toString(16).substring(2);
 
-      return () => {
-        myClient.disconnectUser()
-        setClient(null)
-      }
-    } catch (err) {
-      console.error('Error inicializando cliente:', err)
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Error al inicializar el cliente de Stream'
-      )
-      setIsLoading(false)
-    }
-  }, [])
+  const streamClient = new StreamVideoClient({
+    apiKey,
+    user,
+    token
+  });
 
-  // Inicializar llamada cuando el cliente esté listo
-  useEffect(() => {
-    if (!client) return
+  setClient(streamClient);
 
-    try {
-      // Obtener configuración de la llamada desde variables de entorno
-      const callType = import.meta.env.VITE_STREAM_CALL_TYPE || 'default'
-      const callId = import.meta.env.VITE_STREAM_CALL_ID
+  const myCall = streamClient.call("default", callId);
 
-      if (!callId) {
-        throw new Error('VITE_STREAM_CALL_ID no está configurada')
-      }
+  setCall(myCall);
 
-      const myCall = client.call(callType, callId)
+  await myCall.getOrCreate({
+    ring: true,
+    data: {
+      members: members,
+    },
+  });
 
-      myCall.join({ create: true }).catch((err) => {
-        console.error('Error al unirse a la llamada:', err)
-        setError('Error al unirse a la videollamada')
-        setIsLoading(false)
-      })
-
-      setCall(myCall)
-      setIsLoading(false)
-
-      return () => {
-        setCall(null)
-        myCall.leave().catch((err) => {
-          console.error('Error al salir de la llamada:', err)
-        })
-      }
-    } catch (err) {
-      console.error('Error creando llamada:', err)
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Error al crear la llamada'
-      )
-      setIsLoading(false)
-    }
-  }, [client])
+  setIsLoading(false);
+};
 
   const handleLeave = async () => {
     try {
@@ -130,6 +100,7 @@ export function VideoCallView() {
           <div className="video-call-view__loading">
             <div className="video-call-view__spinner"></div>
             <p>Conectando a la videollamada...</p>
+            <button onClick={onRing}> llamada</button>
           </div>
         )}
 
@@ -145,7 +116,7 @@ export function VideoCallView() {
           </div>
         )}
 
-        {!isLoading && !error && client && call && (
+        {client && call && (
           <StreamVideo client={client}>
             <StreamTheme className="video-call-view__theme">
               <StreamCall call={call}>

@@ -7,7 +7,7 @@ import './LoginView.css'
 export function LoginView() {
   const [searchParams] = useSearchParams()
   const [nombre, setNombre] = useState('')
-  const [apellido, setApellido] = useState('')
+  //const [apellido, setApellido] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
 
@@ -18,11 +18,10 @@ export function LoginView() {
     event.preventDefault()
     setIsLoading(true)
     try {
-      console.log('Login attempt:', { nombre, apellido, sessionId })
+      //console.log('Login attempt:', { nombre, apellido, sessionId })
 
       localStorage.setItem('nombre', nombre)
-      localStorage.setItem('apellido', apellido)
-      
+      //localStorage.setItem('apellido', apellido)
       if (sessionId) {
         localStorage.setItem('sessionId', sessionId)
       }
@@ -51,7 +50,7 @@ export function LoginView() {
                 type="text"
                 name="nombre"
                 id="nombre"
-                placeholder="Nombre*"
+                placeholder="Nombre Completo"
                 value={nombre}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNombre(e.target.value)}
                 required
@@ -59,7 +58,7 @@ export function LoginView() {
                 className="login-view__input"
               />
             </div>
-            <div className="login-view__field">
+        {/*<div className="login-view__field">
               <Input
                 type="text"
                 name="apellido"
@@ -71,7 +70,7 @@ export function LoginView() {
                 fullWidth
                 className="login-view__input"
               />
-            </div>
+            </div>*/}
           </div>
           <Button
             type="submit"
@@ -79,6 +78,7 @@ export function LoginView() {
             loading={isLoading}
             fullWidth
             className="login-view__button"
+            disabled={!sessionId}
           >
             Siguiente
           </Button>

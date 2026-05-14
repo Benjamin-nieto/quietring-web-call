@@ -36,6 +36,8 @@ class ApiService {
     }
   }
 
+  
+
   async get<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' })
   }
@@ -64,6 +66,7 @@ class ApiService {
   async delete<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'DELETE' })
   }
+  
 }
 
 export const api = new ApiService()
